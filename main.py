@@ -17,8 +17,13 @@ def check(text: str) -> str:
         return "build log still holds a placeholder or a link"
     if any(ord(ch) < 32 and ch not in "\n\t" for ch in text):
         return "build log holds control characters"
-    if not re.search(r"^Day [123], [A-Z]+", text, re.MULTILINE):
+    stamps = re.findall(r"^Day ([123]), [A-Z]+", text, re.MULTILINE)
+    if not stamps:
         return "build log carries no stamped day"
+    if stamps != [str(day) for day in range(1, len(stamps) + 1)]:
+        return f"stamped days out of order: {stamps}"
+    if len(stamps) < 2:
+        return "build log is still day 1 only; refresh it after day 2"
     return ""
 
 
